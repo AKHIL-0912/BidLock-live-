@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BidLock — Atomic Real-Time Auction Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Multi-Layer Animated Cyber & Symbol Backdrop -->
+  <div class="cyber-grid" aria-hidden="true"></div>
+  <div class="aurora-orbs" aria-hidden="true">
+    <span class="orb orb-cyan"></span>
+    <span class="orb orb-violet"></span>
+    <span class="orb orb-gold"></span>
+  </div>
+  <div class="ambient-backdrop" id="ambient-backdrop" aria-hidden="true"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+
+    <!-- ==================== ENTRY PAGE WITH CUSTOM LOGO ==================== -->
+    <section id="entry-screen" class="entry-wrapper" aria-label="Auction Arena Setup">
+      <div class="glass-panel entry-card hero-border-glow">
+
+        <!-- Custom BidLock SVG Logo Showcase -->
+        <div class="entry-hero-header">
+          <div class="logo-stage">
+            <svg class="bidlock-logo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BidLock Shield Padlock Logo">
+              <defs>
+                <linearGradient id="logoGradPrimary" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#00f5d4"/>
+                  <stop offset="50%" stop-color="#8b5cf6"/>
+                  <stop offset="100%" stop-color="#fbbf24"/>
+                </linearGradient>
+                <linearGradient id="logoGradGold" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#fde68a"/>
+                  <stop offset="100%" stop-color="#f59e0b"/>
+                </linearGradient>
+                <linearGradient id="logoFillDark" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#111a38"/>
+                  <stop offset="100%" stop-color="#060a18"/>
+                </linearGradient>
+                <filter id="logoGlow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Outer Rotating Tech Ring -->
+              <g class="logo-orbit">
+                <circle cx="60" cy="60" r="54" fill="none" stroke="url(#logoGradPrimary)" stroke-width="1.6" stroke-dasharray="10 8 3 8" opacity="0.75"/>
+                <circle cx="60" cy="6" r="3" fill="#00f5d4"/>
+                <circle cx="114" cy="60" r="2.6" fill="#fbbf24"/>
+                <circle cx="60" cy="114" r="2.8" fill="#8b5cf6"/>
+              </g>
+
+              <!-- Hexagonal Security Shield -->
+              <path d="M60 14 L98 30 V62 C98 84 80 100 60 108 C40 100 22 84 22 62 V30 Z"
+                    fill="url(#logoFillDark)" stroke="url(#logoGradPrimary)" stroke-width="2.8" filter="url(#logoGlow)"/>
+
+              <!-- Padlock Shackle -->
+              <path d="M44 52 V41 C44 31.5 51.2 25 60 25 C68.8 25 76 31.5 76 41 V52"
+                    fill="none" stroke="url(#logoGradGold)" stroke-width="5.5" stroke-linecap="round"/>
+
+              <!-- Padlock Body -->
+              <rect x="37" y="50" width="46" height="36" rx="9" fill="#0b132b" stroke="#00f5d4" stroke-width="2.4"/>
+
+              <!-- Keyhole / Lightning Bid Core -->
+              <circle cx="60" cy="64" r="6" fill="url(#logoGradGold)"/>
+              <path d="M57 68 L63 68 L65 78 L55 78 Z" fill="url(#logoGradGold)"/>
+
+              <!-- Micro Corner Nodes -->
+              <circle cx="44" cy="57" r="1.8" fill="#8b5cf6"/>
+              <circle cx="76" cy="57" r="1.8" fill="#00f5d4"/>
+            </svg>
+          </div>
+
+          <div class="entry-brand-copy">
+            <div class="badge-row-center">
+              <span class="badge-pill badge-cyan">● LIVE DEMO</span>
+              <span class="badge-pill badge-violet">HACKATHON EDITION</span>
+            </div>
+            <h1 class="entry-title"><span class="brand-wordmark">BidLock</span></h1>
+            <p class="entry-subtitle">Zero Double-Spends. Zero Race Conditions. Sub-Millisecond Atomic Auction Engine powered by Redis Lua &amp; SQL OCC.</p>
+          </div>
+        </div>
+
+        <!-- Live Engine Metrics Ticker -->
+        <div class="hero-metrics-strip" aria-label="Engine Benchmarks">
+          <div class="hero-metric">
+            <span class="hero-metric-val">0.4ms</span>
+            <span class="hero-metric-lbl">Lua EVAL</span>
+          </div>
+          <div class="hero-metric">
+            <span class="hero-metric-val">100%</span>
+            <span class="hero-metric-lbl">Atomic Lock</span>
+          </div>
+          <div class="hero-metric">
+            <span class="hero-metric-val">&lt;50ms</span>
+            <span class="hero-metric-lbl">WS Fan-Out</span>
+          </div>
+          <div class="hero-metric">
+            <span class="hero-metric-val">OCC vN</span>
+            <span class="hero-metric-lbl">SQL Guard</span>
+          </div>
+        </div>
+
+        <div class="stepper-bar" aria-label="Setup Steps">
+          <div id="step-indicator-1" class="step-pill is-active">
+            <span>01</span>
+            <span>Bidder Identity</span>
+          </div>
+          <div id="step-indicator-2" class="step-pill">
+            <span>02</span>
+            <span>Lot &amp; Reserve Setup</span>
+          </div>
+        </div>
+
+        <!-- STEP 1: USERNAME & DESK TIER -->
+        <div id="entry-step-1" class="form-grid">
+          <div class="field-group">
+            <label for="input-username">Bidder Username</label>
+            <input id="input-username" class="input-control" type="text" maxlength="28" value="Alex Mercer" autocomplete="off">
+          </div>
+
+          <div class="field-group">
+            <label>Quick Handle Presets</label>
+            <div class="chip-row">
+              <button type="button" class="chip-btn" onclick="selectHandlePreset(`Alex Mercer`)">Alex Mercer</button>
+              <button type="button" class="chip-btn" onclick="selectHandlePreset(`Vanguard Desk`)">Vanguard Desk</button>
+              <button type="button" class="chip-btn" onclick="selectHandlePreset(`Sovereign Vault`)">Sovereign Vault</button>
+              <button type="button" class="chip-btn" onclick="selectHandlePreset(`Quant Arbitrage`)">Quant Arbitrage</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="input-tier">Session Authority Tier</label>
+            <select id="input-tier" class="input-control">
+              <option value="Verified Institutional Bidder">Verified Institutional Bidder</option>
+              <option value="Priority VIP Collector">Priority VIP Collector</option>
+              <option value="High-Frequency Syndicate">High-Frequency Syndicate</option>
+              <option value="Crypto Whale Node">Crypto Whale Node</option>
+            </select>
+          </div>
+
+          <div id="step1-error" class="inline-error" role="status"></div>
+
+          <div class="entry-actions">
+            <span class="mono-label">🔐 End-to-End Atomic Session</span>
+            <button type="button" class="btn-pill btn-cyan btn-shimmer" onclick="goToSetupStep(2)">
+              <span>Continue to Lot Setup</span>
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: ITEM DETAILS, BASE PRICE, IMAGE -->
+        <div id="entry-step-2" class="form-grid hidden">
+          <div class="field-group">
+            <label>Featured High-Value Lot Templates</label>
+            <div class="preset-grid">
+              <button type="button" class="preset-card is-selected" data-preset="chronograph" onclick="applyLotPreset(`chronograph`, this)">
+                <span><strong>Perpetual Chronograph</strong><br><span class="mono-label">Base $2,400 · +$10</span></span>
+                <span class="preset-emoji" aria-hidden="true">⌚</span>
+              </button>
+              <button type="button" class="preset-card" data-preset="compute" onclick="applyLotPreset(`compute`, this)">
+                <span><strong>H100 NVLink Cluster</strong><br><span class="mono-label">Base $14,500 · +$100</span></span>
+                <span class="preset-emoji" aria-hidden="true">🖥️</span>
+              </button>
+              <button type="button" class="preset-card" data-preset="camera" onclick="applyLotPreset(`camera`, this)">
+                <span><strong>1959 Rangefinder M3</strong><br><span class="mono-label">Base $1,850 · +$25</span></span>
+                <span class="preset-emoji" aria-hidden="true">📷</span>
+              </button>
+              <button type="button" class="preset-card" data-preset="vault" onclick="applyLotPreset(`vault`, this)">
+                <span><strong>Genesis Crypto Vault</strong><br><span class="mono-label">Base $950 · +$10</span></span>
+                <span class="preset-emoji" aria-hidden="true">₿</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="input-item-name">Item Name</label>
+            <input id="input-item-name" class="input-control" type="text" maxlength="64" value="Chronograph Tourbillon Mk.IV">
+          </div>
+
+          <div class="field-group">
+            <label for="input-item-desc">Description</label>
+            <textarea id="input-item-desc" class="input-control" maxlength="220">Grade-5 titanium perpetual calendar chronograph with sapphire exhibition caseback, COSC chronometer certificate, and insured vault custody.</textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field-group">
+              <label for="input-base-price">Base Price ($)</label>
+              <input id="input-base-price" class="input-control" type="number" min="10" step="10" value="2400">
+            </div>
+            <div class="field-group">
+              <label for="input-min-increment">Minimum Increment ($)</label>
+              <input id="input-min-increment" class="input-control" type="number" min="5" step="5" value="10">
+            </div>
+          </div>
+
+          <div class="upload-preview-row">
+            <div class="form-grid" style="gap: var(--space-sm);">
+              <div class="field-group">
+                <label for="input-image-url">Item Image URL (Optional)</label>
+                <input id="input-image-url" class="input-control" type="url" placeholder="https://..." oninput="handleImageUrlInput(this.value)">
+              </div>
+              <div class="field-group">
+                <label for="input-image-file">Or Upload Local Image</label>
+                <input id="input-image-file" class="input-control" type="file" accept="image/*" onchange="handleImageFileUpload(this)">
+              </div>
+            </div>
+            <div class="preview-thumb-box" id="entry-image-preview" aria-label="Item preview"></div>
+          </div>
+
+          <div id="step2-error" class="inline-error" role="status"></div>
+
+          <div class="entry-actions">
+            <button type="button" class="btn-pill btn-ghost" onclick="goToSetupStep(1)">
+              <i data-lucide="arrow-left" aria-hidden="true"></i>
+              <span>Back</span>
+            </button>
+            <button type="button" class="btn-pill btn-gold btn-shimmer" onclick="launchArena()">
+              <span>Launch Live Arena ⚡</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN 3-PANEL DASHBOARD ==================== -->
+    <main id="arena-dashboard" class="hidden">
+
+      <!-- Top Header with Compact Logo -->
+      <header class="glass-panel topbar">
+        <div class="topbar-left">
+          <div class="topbar-logo-wrap" aria-hidden="true">
+            <svg viewBox="0 0 120 120" width="38" height="38" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="hdGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#00f5d4"/>
+                  <stop offset="50%" stop-color="#8b5cf6"/>
+                  <stop offset="100%" stop-color="#fbbf24"/>
+                </linearGradient>
+              </defs>
+              <path d="M60 12 L98 28 V62 C98 84 80 100 60 108 C40 100 22 84 22 62 V28 Z" fill="#0b132b" stroke="url(#hdGrad)" stroke-width="4"/>
+              <path d="M44 52 V41 C44 31.5 51.2 25 60 25 C68.8 25 76 31.5 76 41 V52" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>
+              <rect x="37" y="50" width="46" height="35" rx="9" fill="#111a38" stroke="#00f5d4" stroke-width="3"/>
+              <circle cx="60" cy="64" r="5.5" fill="#fbbf24"/>
+              <path d="M57 68 L63 68 L65 77 L55 77 Z" fill="#fbbf24"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="topbar-title"><span class="brand-wordmark">BidLock</span> Live Arena</h1>
+            <span class="mono-label">Real-Time Concurrency &amp; WebSocket Pub/Sub Engine</span>
+          </div>
+          <span id="header-mode-badge" class="badge-pill badge-emerald">🔒 Redis Lua Atomic</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn-pill btn-ghost btn-compact" onclick="toggleArchBrief()">
+            <i data-lucide="cpu" aria-hidden="true"></i>
+            <span>Architecture</span>
+          </button>
+          <button type="button" class="btn-pill btn-ghost btn-compact" onclick="returnToSetup()">
+            <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+            <span>Edit Lot</span>
+          </button>
+          <button type="button" class="btn-pill btn-ghost btn-compact" id="btn-reset-round" onclick="resetAuctionRound(this)">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            <span>Restart</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 3-Panel Dashboard Grid -->
+      <div class="arena-grid">
+
+        <!-- ========== LEFT PANEL: ITEM CARD + BIDDER CONSOLE ========== -->
+        <section class="panel-stack" aria-label="Item Details and Bidder Controls">
+          <article class="glass-panel item-card">
+            <div class="item-media-frame" id="arena-item-media">
+              <div class="item-lot-overlay">
+                <span class="badge-pill badge-gold">LOT #BL-2026</span>
+                <span class="badge-pill badge-cyan">OCC LOCKED</span>
+              </div>
+              <div id="arena-item-visual" style="width: 100%; height: 100%;"></div>
+            </div>
+
+            <div class="item-card-body">
+              <div>
+                <h2 class="item-name" id="arena-item-name">Chronograph Tourbillon Mk.IV</h2>
+                <p class="item-desc" id="arena-item-desc">Grade-5 titanium perpetual calendar chronograph with sapphire exhibition caseback and insured vault custody.</p>
+              </div>
+
+              <div class="item-3col-metrics" aria-label="Lot Summary Metrics">
+                <div class="metric-col-box">
+                  <span class="metric-col-label">Base Price</span>
+                  <span class="metric-col-val currency-figure" id="col-base-price">$2,400</span>
+                  <span class="metric-col-sub">Reserve floor</span>
+                </div>
+                <div class="metric-col-box">
+                  <span class="metric-col-label">Min Step</span>
+                  <span class="metric-col-val currency-figure" id="col-min-increment">+$10</span>
+                  <span class="metric-col-sub">Increment rule</span>
+                </div>
+                <div class="metric-col-box">
+                  <span class="metric-col-label">Bid Count</span>
+                  <span class="metric-col-val currency-figure" id="col-bid-summary">0 bids</span>
+                  <span class="metric-col-sub" id="col-bidder-count">0 live players</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="glass-panel bidder-console">
+            <div class="profile-badge-row">
+              <div style="display: flex; align-items: center; gap: var(--space-sm); min-width: 0;">
+                <div class="avatar-circle" id="user-avatar-initials">AM</div>
+                <div style="min-width: 0;">
+                  <div style="font-weight: 700; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" id="display-username">Alex Mercer</div>
+                  <div class="mono-label" style="font-size: 0.68rem;" id="display-usertier">Verified Institutional Bidder</div>
+                </div>
+              </div>
+              <span id="user-lead-badge" class="badge-pill badge-cyan">Ready</span>
+            </div>
+
+            <div class="current-bid-well">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <span class="mono-label">Current Highest Bid</span>
+                <span class="mono-label" id="occ-version-tag" style="color: var(--primary);">OCC v1</span>
+              </div>
+              <div class="current-bid-amount" id="display-current-bid">$2,400</div>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+                <span style="font-size: 0.85rem; color: var(--on-surface-variant);">
+                  Leader: <strong id="display-leader" style="color: var(--on-surface);">Opening Reserve</strong>
+                </span>
+                <span class="mono-label" id="display-user-bids" style="color: var(--on-surface-muted);">Your bids: 0</span>
+              </div>
+            </div>
+
+            <div class="bid-cta-row">
+              <button type="button" class="btn-pill btn-cyan btn-shimmer" id="btn-bid-10" onclick="placeUserBid(10)">
+                <span>Bid +$10</span>
+              </button>
+              <button type="button" class="btn-pill btn-gold btn-shimmer" id="btn-bid-50" onclick="placeUserBid(50)">
+                <span>Bid +$50</span>
+              </button>
+            </div>
+
+            <div id="bid-feedback-line" class="mono-label" style="min-height: 1.2em; color: var(--on-surface-variant);">
+              Awaiting atomic bid execution…
+            </div>
+          </article>
+        </section>
+
+        <!-- ========== MIDDLE PANEL: ARENA + TIMER + GAVEL + 0ms SIMULATOR ========== -->
+        <section class="glass-panel arena-panel" aria-label="Auction Arena and Race Condition Simulator">
+
+          <div class="mode-switch-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+              <span class="mono-label">0ms Race Condition Simulator</span>
+              <span id="sim-status-pill" class="badge-pill badge-emerald">Atomic Isolation Active</span>
+            </div>
+
+            <div class="segmented-pill-group" role="group" aria-label="Concurrency Control Mode">
+              <button type="button" id="toggle-atomic" class="mode-toggle-btn is-atomic-active" onclick="setConcurrencyMode(`atomic`)">
+                <span>🔒 BidLock Atomic Lua</span>
+              </button>
+              <button type="button" id="toggle-unsafe" class="mode-toggle-btn" onclick="setConcurrencyMode(`unsafe`)">
+                <span>⚠️ Unprotected Mode</span>
+              </button>
+            </div>
+
+            <p id="mode-explainer" style="margin: 0; font-size: 0.85rem; color: var(--on-surface-variant);">
+              Single-threaded Redis Lua <code>EVAL</code> executes Read → Check → Set → Publish atomically with SQL OCC version guards.
+            </p>
+          </div>
+
+          <div class="gavel-stage">
+            <div class="timer-row">
+              <div class="timer-readout" id="timer-readout" aria-live="off">
+                <span aria-hidden="true">⏳</span>
+                <span id="timer-digits">00:35</span>
+              </div>
+              <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+                <button type="button" class="btn-pill btn-ghost btn-compact" id="btn-pause-timer" onclick="toggleTimerPause()">
+                  <span id="pause-label">Pause</span>
+                </button>
+                <button type="button" class="btn-pill btn-ghost btn-compact" onclick="extendTimer(15)">+15s</button>
+                <button type="button" class="btn-pill btn-gold btn-compact" id="btn-settle-now" onclick="settleAuctionNow()">Settle Now</button>
+              </div>
+            </div>
+
+            <div class="timer-progress-track" aria-hidden="true">
+              <div class="timer-progress-fill" id="timer-progress-fill"></div>
+            </div>
+
+            <button type="button" class="gavel-button" id="gavel-button" onclick="tapGavel()" aria-label="Interactive Auction Gavel">
+              <span class="gavel-shockwave" aria-hidden="true"></span>
+              <span class="gavel-emoji" aria-hidden="true">🔨</span>
+            </button>
+
+            <div>
+              <div class="mono-label" id="gavel-status-label" style="color: var(--secondary);">Auction Live · Anti-Sniping +5s Active</div>
+              <p style="margin: var(--space-xs) 0 0; font-size: 0.86rem; color: var(--on-surface-variant);" id="gavel-subtext">
+                Tap the gavel or settle when the clock reaches 00:00 to lock the winning state.
+              </p>
+            </div>
+
+            <div id="winner-banner" class="winner-banner hidden" role="status">
+              <div style="font-size: 1.75rem;" aria-hidden="true">🏆 🎉 🏆</div>
+              <div class="mono-label" style="color: var(--secondary);">Hammer Down · Final State Committed</div>
+              <div style="font-family: var(--font-headline); font-size: 1.35rem; font-weight: 700;" id="winner-headline">
+                Sold to Sarah Jenkins for $2,550
+              </div>
+              <div class="mono-label" id="winner-occ-proof" style="color: var(--positive-text);">
+                SQL OCC Commit: affected rows = 1 · Redlock TTL released
+              </div>
+              <button type="button" class="btn-pill btn-emerald btn-shimmer" onclick="startNewAuctionRound()">
+                <span>Run New Auction Round</span>
+              </button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <button type="button" class="btn-pill btn-crimson btn-shimmer" id="btn-burst-sim" onclick="simulateZeroMsBurst()">
+              <span>⚡ Fire 0ms Simultaneous Bid Collision (3 Bidders)</span>
+            </button>
+
+            <div id="corruption-alert" class="corruption-alert hidden" role="alert">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm);">
+                <strong style="color: var(--error); font-family: var(--font-label); font-size: 0.82rem;">⚠️ RACE CONDITION: STATE CORRUPTION DETECTED</strong>
+                <span class="badge-pill badge-crimson" id="corruption-count-badge">1 Collision</span>
+              </div>
+              <p style="margin: 0; font-size: 0.84rem; color: var(--on-surface);" id="corruption-detail">
+                Two concurrent requests read the stale bid and both wrote the identical price without isolation.
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+              <span class="mono-label">Execution Pipeline Telemetry</span>
+              <span class="mono-label" id="pipeline-last-ms" style="color: var(--primary);">Idle</span>
+            </div>
+            <div class="pipeline-strip">
+              <div class="pipeline-node" id="pipe-1">
+                <span class="mono-label" style="font-size: 0.65rem;">1. Ingress</span>
+                <strong style="font-size: 0.82rem;">WebSocket</strong>
+              </div>
+              <div class="pipeline-node" id="pipe-2">
+                <span class="mono-label" style="font-size: 0.65rem;">2. Cache</span>
+                <strong style="font-size: 0.82rem;">Lua EVAL</strong>
+              </div>
+              <div class="pipeline-node" id="pipe-3">
+                <span class="mono-label" style="font-size: 0.65rem;">3. Persist</span>
+                <strong style="font-size: 0.82rem;">SQL OCC</strong>
+              </div>
+              <div class="pipeline-node" id="pipe-4">
+                <span class="mono-label" style="font-size: 0.65rem;">4. Fan-out</span>
+                <strong style="font-size: 0.82rem;">Pub/Sub</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="latency-chart-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span class="mono-label">Sub-Millisecond Engine Latency (ms)</span>
+              <span class="mono-label" style="color: var(--positive-text);" id="avg-latency-label">Avg: 0.42ms</span>
+            </div>
+            <svg id="latency-svg" viewBox="0 0 420 84" width="100%" height="84" aria-label="Execution latency history chart"></svg>
+          </div>
+
+        </section>
+
+        <!-- ========== RIGHT PANEL: LIVE ACTIVITY FEED ========== -->
+        <section class="glass-panel activity-panel" aria-label="Live Bidder Activity and Sub-Millisecond Logs">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+            <div>
+              <h2 style="margin: 0; font-family: var(--font-headline); font-size: var(--headline-size); font-weight: 700;">Live Activity</h2>
+              <span class="mono-label">Pub/Sub Fan-Out &lt; 50ms</span>
+            </div>
+            <button type="button" class="chip-btn" id="btn-toggle-bots" onclick="toggleAutomatedBidders()">
+              <span id="bots-toggle-text">Auto-Bidders: OFF</span>
+            </button>
+          </div>
+
+          <div>
+            <span class="mono-label" style="display: block; margin-bottom: var(--space-xs);">Active Contenders</span>
+            <div class="bidders-roster" id="bidders-roster">
+              <span class="bot-pill">Waiting for players…</span>
+            </div>
+          </div>
+
+          <div class="chip-row" role="group" aria-label="Filter Activity Feed">
+            <button type="button" class="chip-btn is-selected" id="filter-all" onclick="setFeedFilter(`all`)">All Events</button>
+            <button type="button" class="chip-btn" id="filter-accepted" onclick="setFeedFilter(`accepted`)">Accepted</button>
+            <button type="button" class="chip-btn" id="filter-conflicts" onclick="setFeedFilter(`conflicts`)">Collisions</button>
+          </div>
+
+          <div class="feed-list" id="activity-feed" aria-live="polite"></div>
+        </section>
+
+      </div>
+
+      <!-- ==================== CONCURRENCY ARCHITECTURE BRIEF ==================== -->
+      <section class="glass-panel arch-section" id="arch-brief-section" aria-label="Concurrency Control Architecture Reference">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); flex-wrap: wrap;">
+          <div>
+            <span class="mono-label" style="color: var(--primary);">System Design Blueprint</span>
+            <h2 style="margin: var(--space-xs) 0 0; font-family: var(--font-headline); font-size: var(--headline-size);">How BidLock Eliminates Real-Time Bidding Race Conditions</h2>
+          </div>
+          <span class="badge-pill badge-violet">Single-Threaded Atomic Guarantee</span>
+        </div>
+
+        <div class="arch-grid">
+          <article class="arch-card">
+            <span class="mono-label" style="color: var(--error);">01 · Root Cause</span>
+            <h3>Read-Check-Write Race</h3>
+            <p>When two bidders submit the same price at the exact same millisecond without isolation, both read the stale highest bid, pass validation, and corrupt the leader state.</p>
+            <div class="arch-code">GET bid ($100) → CHECK ($105&gt;$100) → SET</div>
+          </article>
+
+          <article class="arch-card">
+            <span class="mono-label" style="color: var(--positive-text);">02 · Redis Lua EVAL</span>
+            <h3>Atomic Server Execution</h3>
+            <p>Unlike WATCH/MULTI/EXEC rollback storms, Lua scripts run inside Redis’s single-threaded event loop in sub-millisecond time with zero context switching.</p>
+            <div class="arch-code">EVAL "if bid &gt; cur then SET; PUBLISH"</div>
+          </article>
+
+          <article class="arch-card">
+            <span class="mono-label" style="color: var(--secondary);">03 · Persistence Layer</span>
+            <h3>Database OCC Versioning</h3>
+            <p>SQL conditional updates enforce single-winner persistence. Concurrent updates hit a version conflict so exactly one transaction commits (affected rows = 1).</p>
+            <div class="arch-code">WHERE id = 1 AND version = :v</div>
+          </article>
+
+          <article class="arch-card">
+            <span class="mono-label" style="color: var(--primary);">04 · Distributed Fan-Out</span>
+            <h3>Redlock &amp; WebSockets</h3>
+            <p>Redlock SETNX locks with watchdog TTL coordinate settlement &amp; payments while Redis Pub/Sub broadcasts accepted bids to all clients under 50ms.</p>
+            <div class="arch-code">SET lock:lot token NX PX 5000</div>
+          </article>
+        </div>
+
+        <footer class="source-footer">
+          <span>Engineered for High-Concurrency Financial &amp; Digital Asset Auctions · Redis Lua + SQL OCC + Redlock</span>
+          <span>BidLock · Hackathon Showcase</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
